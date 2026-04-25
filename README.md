@@ -39,3 +39,9 @@ In order to track the count of queries and to estimate the token cost, the appli
 This application uses an npm package called `gpt-tokenizer` to estimate the token cost of both the input and output. This package is designed to estimate token consumption based on OpenAI's token cost. Note that this is designed to provide only an estimate and, as such, may differ greatly from the underlying token cost of a given query (which is currently not available from Spotter).
 
 Token cost is estimated by sending a `POST` request to [/api/token-cost](/src/app/api/token-cost/POST.ts).
+
+### Disabling Spotter
+
+The approach used to "disable" Spotter here is simply hiding the UI elements that allow a user to enter and submit a query. While this approach will likely suffice for a majority of users, note that it is not entirely foolproof. An enterprising user could use the browser's developer tools to display the UI again and submit queries.
+
+Hiding the query entry UI is done via ThoughtSpot's style customizations. We can use `rules_UNSTABLE` [during initialization](/src/components/ts-init/ts-init.tsx#L50-67) and target specific HTML elements using CSS selectors. We are then able to provide custom CSS to manipulate the targeted element.
