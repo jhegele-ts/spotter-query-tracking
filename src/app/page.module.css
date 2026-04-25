@@ -13,6 +13,7 @@
 }
 
 .sidebar {
+  position: relative;
   height: 100%;
   width: 25rem;
   display: flex;
@@ -33,4 +34,13 @@
 .heading {
   color: rgb(47, 47, 47);
   font-weight: 700;
+}
+
+.disableSpotter {
+  position: absolute;
+  top: 12;
+  right: 24;
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }

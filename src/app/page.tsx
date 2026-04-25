@@ -11,10 +11,15 @@ import type {
   ApiRequestTokenCostPost,
   ApiResponseTokenCostPost,
 } from "./api/token-cost/schema";
+import { useConfigStore } from "@/stores/config";
+import { useShallow } from "zustand/shallow";
 
 const PageHome = () => {
   const [queryCount, setQueryCount] = useState(0);
   const [sessionTokens, setSessionTokens] = useState(0);
+  const [disableSpotter, setDisableSpotter] = useConfigStore(
+    useShallow((state) => [state.disableSpotter, state.setDisableSpotter]),
+  );
 
   const updateTokens = async (query: string) => {
     const url = "/api/token-cost";
@@ -46,6 +51,13 @@ const PageHome = () => {
     console.log(payload);
   };
 
+  const handleDisableSpotterChanged: React.ChangeEventHandler<
+    HTMLInputElement,
+    HTMLInputElement
+  > = (event) => {
+    setDisableSpotter(event.target.checked);
+  };
+
   return (
     <main className={styles.root}>
       <section className={styles.spotter}>
@@ -61,6 +73,14 @@ const PageHome = () => {
         <span className={styles.queryCount}>{queryCount}</span>
         <span className={styles.heading}>Tokens This Session</span>
         <span className={styles.queryCount}>{sessionTokens}</span>
+        <div className={styles.disableSpotter}>
+          <input
+            type="checkbox"
+            checked={disableSpotter}
+            onChange={handleDisableSpotterChanged}
+          />
+          Disable Spotter
+        </div>
       </aside>
     </main>
   );
