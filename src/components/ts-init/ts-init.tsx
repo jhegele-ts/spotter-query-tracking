@@ -1,9 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AuthType, init } from "@thoughtspot/visual-embed-sdk/react";
+import {
+  AuthType,
+  init,
+  type CustomisationsInterface,
+} from "@thoughtspot/visual-embed-sdk/react";
 import { envClient } from "@/env/client";
 import type { ApiResponseAuthTokenGet } from "@/app/api/auth/token/schema";
+import { useConfigStore } from "@/stores/config";
 
 /**
  * Generic initialization component for ThoughtSpot
@@ -18,6 +23,7 @@ export interface TsInitProps {
 
 export const TsInit = ({ children }: TsInitProps) => {
   const [isInitialized, setIsInitialized] = useState(false);
+  const disableSpotter = useConfigStore((state) => state.disableSpotter);
 
   // Make a simple GET call to our API endpoint to fetch a token.
   // NOTE: this is not secure, do not use this approach in a
@@ -39,18 +45,31 @@ export const TsInit = ({ children }: TsInitProps) => {
   }, []);
 
   const initialize = useCallback(() => {
-    if (!isInitialized) {
-      init({
-        thoughtSpotHost: envClient.NEXT_PUBLIC_TS_HOST,
-        authType: AuthType.TrustedAuthTokenCookieless,
-        getAuthToken,
-      });
-      setIsInitialized(true);
-    }
-  }, [isInitialized, getAuthToken]);
+    let customizations: CustomisationsInterface | undefined;
+    // If Spotter is disabled, hide the entire query entry UI
+    if (disableSpotter)
+      customizations = {
+        style: {
+          customCSS: {
+            rules_UNSTABLE: {
+              "[data-testid='chat-input-container-id']": {
+                display: "none",
+              },
+            },
+          },
+        },
+      };
+    init({
+      thoughtSpotHost: envClient.NEXT_PUBLIC_TS_HOST,
+      authType: AuthType.TrustedAuthTokenCookieless,
+      getAuthToken,
+      customizations,
+    });
+  }, [getAuthToken, disableSpotter]);
 
   useEffect(() => {
     initialize();
+    setIsInitialized(true);
   }, [initialize]);
 
   if (!isInitialized) return null;

@@ -62,6 +62,7 @@ const PageHome = () => {
     <main className={styles.root}>
       <section className={styles.spotter}>
         <SpotterEmbed
+          key={String(disableSpotter)}
           worksheetId={envClient.NEXT_PUBLIC_MODEL_ID}
           onALL={(payload) => console.log("all: ", payload)}
           onSpotterQueryTriggered={handleSpotterQueryTriggered}
